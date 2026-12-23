@@ -201,6 +201,8 @@ def _prompt_text(prompt: Any) -> str:
         return ""
     if isinstance(prompt, str):
         return prompt
+    if isinstance(prompt, Mapping):
+        return response_text(prompt) if prompt.get("role") == "user" else ""
     if isinstance(prompt, Iterable):
         items = list(prompt)
         for item in reversed(items):
