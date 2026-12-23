@@ -13,6 +13,7 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- A `text:` key in Markdown front matter is used when the body is empty, and is an error when a body is also given, instead of being silently dropped (#186).
 - A provision whose jurisdiction or language code ends in a newline ("US\n") is rejected instead of being stored with the newline (#137).
 - eCFR `--select` rejects a key given twice (part=240,part=241) and a title outside 1 to 50, instead of keeping the last value or failing later at the server (#163).
 - `--closed-book` now applies to scenario records from the optional model step too; before, they always included the provision text (#141).

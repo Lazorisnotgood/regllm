@@ -63,6 +63,45 @@ def test_reads_markdown_json_and_jsonl(tmp_path):
     assert provs["X 3"].text_ref == "body.txt"
 
 
+def test_markdown_front_matter_text_is_used_without_a_body(tmp_path):
+    text = FRONT.format(pid="X 1", body="")
+    text = text.replace(
+        "source_licence: Public domain",
+        "source_licence: Public domain\ntext: A broker must keep records for five years.",
+    )
+    (tmp_path / "a.md").write_text(text)
+
+    (provision,) = LocalTextAdapter(tmp_path).provisions()
+
+    assert provision.text == "A broker must keep records for five years."
+
+
+def test_markdown_front_matter_text_and_body_are_rejected(tmp_path):
+    text = FRONT.format(pid="X 1", body="A dealer must file a report each quarter.")
+    text = text.replace(
+        "source_licence: Public domain",
+        "source_licence: Public domain\ntext: A broker must keep records for five years.",
+    )
+    (tmp_path / "a.md").write_text(text)
+
+    with pytest.raises(
+        SourceError,
+        match=(
+            r"a\.md: give the provision text either as 'text:' in the front matter "
+            r"or below it, not both"
+        ),
+    ):
+        list(LocalTextAdapter(tmp_path).provisions())
+
+
+def test_markdown_body_is_used_without_front_matter_text(tmp_path):
+    (tmp_path / "a.md").write_text(FRONT.format(pid="X 1", body="A firm shall file a report."))
+
+    (provision,) = LocalTextAdapter(tmp_path).provisions()
+
+    assert provision.text == "A firm shall file a report."
+
+
 def test_hidden_folders_are_skipped(tmp_path):
     (tmp_path / "a.md").write_text(FRONT.format(pid="X 1", body="A shall b."))
     hidden = tmp_path / ".hidden"

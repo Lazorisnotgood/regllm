@@ -129,7 +129,18 @@ class LocalTextAdapter:
                 raise SourceError(f"{path}: front matter must be a mapping")
             meta = loaded
             body = parts[1].split("\n", 1)[1] if "\n" in parts[1] else ""
-        meta["text"] = body.strip()
+        body_text = body.strip()
+        if "text" not in meta:
+            meta["text"] = body_text
+        elif body_text:
+            front_matter_text = meta["text"]
+            if isinstance(front_matter_text, str) and front_matter_text.strip():
+                raise SourceError(
+                    f"{path}: give the provision text either as 'text:' in the front matter "
+                    "or below it, not both"
+                )
+            if front_matter_text is None or isinstance(front_matter_text, str):
+                meta["text"] = body_text
         return self._build(meta, path)
 
     def _from_json_file(self, path: Path, referenced: set[Path]) -> Iterator[Provision]:
